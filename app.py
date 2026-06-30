@@ -1,32 +1,24 @@
-from flask import Flask, render_template
+import os
+from flask import Flask, render_template, send_from_directory
 
-app = Flask(__name__)
-
-# Data Proyek - Edit bagian ini sesuka hati nanti
-projects = [
-    {
-        "title": "Website Portofolio 3D",
-        "desc": "Portofolio interaktif dengan efek glassmorphism realistis dan animasi tilt 3D yang responsif terhadap gerakan mouse.",
-        "tech": ["HTML5", "CSS3", "Vanilla JS", "Flask"],
-        "link": "#"
-    },
-    {
-        "title": "Python Automation Bot",
-        "desc": "Script otomatisasi cerdas untuk pengolahan data Excel massal dan pelaporan harian menggunakan Pandas & OpenPyXL.",
-        "tech": ["Python", "Pandas", "Automation"],
-        "link": "#"
-    },
-    {
-        "title": "Sistem Manajemen Database",
-        "desc": "Aplikasi web full-stack untuk mengelola inventaris barang real-time dengan fitur CRUD lengkap dan dashboard analitik.",
-        "tech": ["Flask", "SQLite", "Bootstrap"],
-        "link": "#"
-    }
-]
+app = Flask(__name__, 
+            static_folder='static', 
+            static_url_path='/static',
+            template_folder='templates')
 
 @app.route('/')
 def home():
-    return render_template('index.html', projects=projects, name="Salmon Walu Logo")
+    # Cek apakah file profil ada sebelum dirender
+    profile_path = os.path.join(app.static_folder, 'profile.jpg')
+    if not os.path.exists(profile_path):
+        return f"ERROR: File profile.jpg tidak ditemukan di folder static! Path: {profile_path}", 404
+    return render_template('index.html')
+
+# Tambahkan route health check khusus Render
+@app.route('/healthz')
+def health_check():
+    return 'OK', 200
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
